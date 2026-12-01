@@ -75,7 +75,7 @@ Home Manager users add the flake input and import the module:
 inputs.agent-project-move.url = "github:hakulab/agent-project-move";
 
 # In the Home Manager configuration
-imports = [ inputs.agent-project-move.homeModules.default ];
+imports = [ inputs.agent-project-move.homeManagerModules.default ];
 
 programs.agent-project-move.enable = true;
 ```

@@ -12,7 +12,7 @@ Use the [release skill](https://github.com/hakulab/plugins/blob/main/plugins/hak
 Within a minor version, stable releases keep these compatible:
 
 - Subcommands, flags, and exit codes
-- The flake's `packages`, `overlays.default`, and `homeModules.default` outputs, and the module's options
+- The flake's `packages`, `overlays.default`, and `homeManagerModules.default` outputs, and the module's options
 - The bundle format written by `export` and read by `import`, which both hosts of a transfer share
 - The backup layout under `${XDG_STATE_HOME:-~/.local/state}/agent-project-move/`, including the `manifest.json` that a restore reads
 
