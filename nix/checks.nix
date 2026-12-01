@@ -25,7 +25,7 @@ in
       eval = lib.evalModules {
         class = "homeManager";
         modules = [
-          self.homeModules.default
+          self.homeManagerModules.default
           {
             options.home = {
               packages = lib.mkOption { type = lib.types.anything; };

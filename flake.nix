@@ -82,7 +82,7 @@
           mkAgentProjectMove pkgs;
 
       # A key lets the module system deduplicate the module when it is imported twice.
-      homeModuleKey = "${self}/flake.nix#homeModules.default";
+      homeModuleKey = "${self}/flake.nix#homeManagerModules.default";
     in
     # ----------------------------------------------------------------------------------------------
     # Overlay and Home Manager Module
@@ -90,7 +90,7 @@
     {
       overlays.default = _: prev: { agent-project-move = packageFor prev; };
 
-      homeModules.default = {
+      homeManagerModules.default = {
         _class = "homeManager";
         _file = homeModuleKey;
         key = homeModuleKey;
