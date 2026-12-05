@@ -59,7 +59,7 @@ in
         };
       };
       fallback =
-        if pkgs.stdenv.isLinux then
+        if pkgs.stdenv.hostPlatform.isLinux then
           (pkgs.pkgsMusl.extend self.overlays.default).agent-project-move
         else
           (self.overlays.default staticPkgs staticPkgs).agent-project-move;
