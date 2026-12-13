@@ -1,4 +1,3 @@
-cachix
 codepoint
 coreutils
 cwds
