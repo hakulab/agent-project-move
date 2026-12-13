@@ -15,9 +15,10 @@ concurrency:
 
 jobs:
   nix:
-    uses: hakulab/devkit/.github/workflows/nix.yml@v6
-    secrets:
-      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: hakulab/devkit/.github/workflows/nix.yml@v7
 
   result:
     name: CI Result
@@ -31,4 +32,4 @@ jobs:
 
     steps:
       - name: Check results
-        uses: hakulab/devkit/.github/actions/ci-result@v6
+        uses: hakulab/devkit/.github/actions/ci-result@v7
