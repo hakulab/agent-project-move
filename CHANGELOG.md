@@ -12,8 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- _(nix)_ Follow `nixos-26.11` for the flake's `nixpkgs` input ([#58](https://github.com/hakulab/agent-project-move/pull/58))
 - Move the repository to `hakulab/agent-project-move` and update plugin, skill, and flake references from `hakula139/agent-project-move` to `hakulab/agent-project-move` ([#45](https://github.com/hakulab/agent-project-move/pull/45))
+- _(nix)_ Follow `nixos-26.11` for the flake's `nixpkgs` input ([#58](https://github.com/hakulab/agent-project-move/pull/58))
+- _(nix)_ Switch the flake's `nixConfig` binary cache from `https://hakula.cachix.org` to `https://cache.hakula.xyz` ([#66](https://github.com/hakulab/agent-project-move/pull/66))
 
 [0.6.0]: https://github.com/hakulab/agent-project-move/compare/v0.5.0...v0.6.0
 
