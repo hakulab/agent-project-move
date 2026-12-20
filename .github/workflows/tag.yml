@@ -16,4 +16,4 @@ jobs:
       actions: read
       contents: write
       id-token: write
-    uses: hakulab/devkit/.github/workflows/release.yml@v8
+    uses: hakulab/devkit/.github/workflows/release.yml@v9
