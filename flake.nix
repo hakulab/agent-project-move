@@ -19,7 +19,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     devkit = {
-      url = "github:hakulab/devkit/v9";
+      url = "github:hakulab/devkit/v11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -114,7 +114,6 @@
         preCommit = dk.preCommit {
           src = ./.;
           hooks = {
-            markdownlint-cli2.settings.configPath = ".markdownlint-cli2.jsonc";
             nu-check.enable = true;
             prettier.enable = true;
             shellcheck.enable = true;
