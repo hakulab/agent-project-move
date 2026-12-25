@@ -151,7 +151,7 @@ def "test OMP export carries only selected native and historical blob dependenci
 
   let entries = (open ($bundle | path join "omp/entries.json"))
   assert equal $entries.blob_root $fixture.pool
-  assert equal ($entries.files | columns | where {|column| $column == "origin_path" }) []
+  assert ($entries.files | all {|file| $file not-has "origin_path" })
   assert equal (
     $entries.files
     | where kind == "blobs"

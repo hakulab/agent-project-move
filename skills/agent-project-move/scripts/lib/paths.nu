@@ -88,7 +88,7 @@ export def outermost-paths [paths: list<string>]: nothing -> list<string> {
 }
 
 export def jsonl-stem []: string -> string {
-  $in | str replace --regex '\.jsonl$' ""
+  str replace --regex '\.jsonl$' ""
 }
 
 export def max-mtime [files: list<string>]: nothing -> datetime {

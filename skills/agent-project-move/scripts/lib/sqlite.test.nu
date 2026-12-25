@@ -68,12 +68,12 @@ def "test SQL path conditions select the path and its children" [] {
 
   for case in $cases {
     let condition = (path-condition "c" [$case.path])
-    let output = (
+    let run = (
       ^sqlite3 -json ":memory:" $"($setup) SELECT id FROM t WHERE ($condition) ORDER BY id;"
       | complete
-      | get stdout
-      | str trim
     )
+    assert equal $run.exit_code 0 $run.stderr
+    let output = ($run.stdout | str trim)
     let ids = if $output == "" {
       []
     } else {

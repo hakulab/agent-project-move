@@ -107,7 +107,7 @@ def selection-ids [exact: bool, value: any]: nothing -> list<string> {
     $value
     | split row ","
     | str trim
-    | where {|id| $id != "" }
+    | compact --empty
     | uniq
   )
 
