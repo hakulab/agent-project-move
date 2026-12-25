@@ -126,7 +126,7 @@ def base36 [value: int]: nothing -> string {
 
   mut encoded = []
   while $number > 0 {
-    $encoded = ($encoded | append ($digits | get ($number mod 36)))
+    $encoded ++= [($digits | get ($number mod 36))]
     $number = ($number // 36)
   }
   $encoded
@@ -252,13 +252,15 @@ def session-records [owner_hint?: string]: nothing -> list<record> {
       )
 
       for cwd in (if ($cwds | is-empty) { [null] } else { $cwds }) {
-        $rows = ($rows | append {
-          id: $id
-          cwd: $cwd
-          parent: $parent
-          file: $file
-          directory: $dir
-        })
+        $rows ++= [
+          {
+            id: $id
+            cwd: $cwd
+            parent: $parent
+            file: $file
+            directory: $dir
+          }
+        ]
       }
     }
   }
@@ -433,13 +435,15 @@ export def export-bundle [
   for session in ($selected | get -o id | uniq) {
     let history = (root | path join "file-history" $session)
     for file in (files-under $history) {
-      $files = ($files | append {
-        kind: "file-history"
-        project: $session
-        session: $session
-        name: ($file | path relative-to $history)
-        source: $file
-      })
+      $files ++= [
+        {
+          kind: "file-history"
+          project: $session
+          session: $session
+          name: ($file | path relative-to $history)
+          source: $file
+        }
+      ]
     }
   }
 

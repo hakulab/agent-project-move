@@ -123,14 +123,16 @@ def session-records []: nothing -> list<record> {
         | first
       )
       let directory = ($spec.root | path join $project)
-      $rows = ($rows | append {
-        id: $header.id
-        cwd: $header.cwd
-        parent: ($header | get -o parentSession)
-        file: $file
-        directory: $directory
-        kind: $spec.kind
-      })
+      $rows ++= [
+        {
+          id: $header.id
+          cwd: $header.cwd
+          parent: ($header | get -o parentSession)
+          file: $file
+          directory: $directory
+          kind: $spec.kind
+        }
+      ]
     }
   }
 
@@ -173,9 +175,9 @@ def session-records []: nothing -> list<record> {
       }
       | first
     )
-    let owner = if $main == null { $row.cwd } else { $main.cwd }
+    let owner = ($main.cwd? | default $row.cwd)
     $row
-    | upsert parent (if $linked == null { null } else { $linked.id })
+    | upsert parent $linked.id?
     | upsert owner $owner
   }
 }
@@ -389,14 +391,16 @@ export def export-bundle [
     let subtree = ($row.file | jsonl-stem)
     for file in ([$row.file] ++ (files-under $subtree)) {
       let header = (session-header $file)
-      $files = ($files | append {
-        kind: $row.kind
-        project: $row.owner
-        name: ($file | path relative-to $row.directory)
-        source: $file
-        source_path: (if $header == null { null } else { $file })
-        session: ($header | get -o id)
-      })
+      $files ++= [
+        {
+          kind: $row.kind
+          project: $row.owner
+          name: ($file | path relative-to $row.directory)
+          source: $file
+          source_path: (if $header == null { null } else { $file })
+          session: ($header | get -o id)
+        }
+      ]
     }
   }
   let journals = (
@@ -624,7 +628,7 @@ export def plan-import [bundle: record, --target: string]: nothing -> list<recor
       copy-action "omp" "files" $file.bundle $file.target "import file" --transform $transform
     )
 
-    $actions = ($actions | append $copy)
+    $actions ++= [$copy]
   }
 
   $actions

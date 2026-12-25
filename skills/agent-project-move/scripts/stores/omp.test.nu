@@ -700,8 +700,7 @@ def "test flat OMP forks keep parent links after importing to a different state 
 
     let names = (
       open ($exported | path join "omp/entries.json")
-      | get files
-      | get name
+      | get files.name
     )
 
     assert ("path-fork.jsonl" in $names)
@@ -998,8 +997,7 @@ def "test OMP moves preserve archives, explicit parentSession precedence, and no
   }
   assert equal (
     open ($explicit_bundle | path join "omp/entries.json")
-    | get files
-    | get session
+    | get files.session
     | sort
   ) [
     "archived"

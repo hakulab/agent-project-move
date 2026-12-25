@@ -16,7 +16,7 @@ export def parse-assistants [value: string]: nothing -> list<string> {
     $value
     | split row ","
     | str trim
-    | where {|name| $name != "" }
+    | compact --empty
     | uniq
   )
   if ($names | is-empty) {

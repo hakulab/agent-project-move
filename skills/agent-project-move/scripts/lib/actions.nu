@@ -170,7 +170,7 @@ export def column-actions [
 
     if ($statements | is-not-empty) {
       let description = $"rewrite ($table).($column)"
-      $actions = ($actions | append (sql-action $assistant $table $db $statements $description))
+      $actions ++= [(sql-action $assistant $table $db $statements $description)]
     }
   }
 

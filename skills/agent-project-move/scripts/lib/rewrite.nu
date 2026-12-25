@@ -49,7 +49,7 @@ export def rg-lines [args: list<string>]: nothing -> list<string> {
   if ($run.stdout | describe) != "string" { return [] }
   $run.stdout
   | lines
-  | where {|line| $line != "" }
+  | compact --empty
 }
 
 # The path a matched `"key":"<value>"` token holds, decoded from its JSON escapes.

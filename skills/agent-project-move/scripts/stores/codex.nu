@@ -260,7 +260,7 @@ export def plan-move [
   )
 
   for file in $rollouts {
-    $actions = ($actions | append (edit-action "codex" "rollouts" $file $rewrite "rewrite cwd"))
+    $actions ++= [(edit-action "codex" "rollouts" $file $rewrite "rewrite cwd")]
   }
 
   $actions ++ (projection-actions (history-db) $edited_ids)
@@ -279,7 +279,7 @@ def delete-threads [state: string, threads: list<record>]: nothing -> list<recor
     if ($rollout | describe) == "string" {
       let resolved = (rollout-file $rollout)
       if $resolved != null {
-        $actions = ($actions | append (action "codex" "rollouts" "delete" $resolved.file "rollout"))
+        $actions ++= [(action "codex" "rollouts" "delete" $resolved.file "rollout")]
       }
     }
   }
@@ -298,9 +298,9 @@ def delete-threads [state: string, threads: list<record>]: nothing -> list<recor
     let remove = (
       sql-action "codex" "threads" $state $statements "delete threads" --rows-first --foreign-keys
     )
-    $actions = ($actions | append $remove)
+    $actions ++= [$remove]
 
-    $actions = ($actions ++ (projection-actions (history-db) $ids))
+    $actions ++= (projection-actions (history-db) $ids)
   }
 
   $actions
@@ -327,9 +327,9 @@ export def plan-retire [
     let unused = "NOT EXISTS (SELECT 1 FROM threads WHERE threads.project_id = projects.id)"
     let statement = $"DELETE FROM projects WHERE id IN \((sql-list $projects)\) AND ($unused)"
     let description = "remove unreferenced projects"
-    $actions = ($actions | append (
-      sql-action "codex" "projects" $state [$statement] $description --rows-first --foreign-keys
-    ))
+    $actions ++= [
+      (sql-action "codex" "projects" $state [$statement] $description --rows-first --foreign-keys)
+    ]
   }
   $actions
 }
@@ -360,14 +360,16 @@ export def export-bundle [
   for row in $threads {
     let resolved = (required-rollout $row)
     let name = ($resolved.file | path relative-to (root))
-    $files = ($files | append {
-      kind: "rollouts"
-      project: $row.cwd
-      name: $name
-      source: $resolved.file
-      thread: $row.id
-      compress: $resolved.compressed
-    })
+    $files ++= [
+      {
+        kind: "rollouts"
+        project: $row.cwd
+        name: $name
+        source: $resolved.file
+        thread: $row.id
+        compress: $resolved.compressed
+      }
+    ]
   }
 
   let project_ids = (
@@ -408,13 +410,15 @@ export def export-bundle [
       | where {|row| $row.project_id in $project_ids }
     )
 
-    $tables = ($tables | append {
-      db: "state"
-      table: "project_roots"
-      columns: $root_columns
-      rows: $roots
-      key: ["project_id" "position"]
-    })
+    $tables ++= [
+      {
+        db: "state"
+        table: "project_roots"
+        columns: $root_columns
+        rows: $roots
+        key: ["project_id" "position"]
+      }
+    ]
   }
 
   let ids = (sql-list ($threads | get -o id))
@@ -422,14 +426,16 @@ export def export-bundle [
     let columns = (table-columns $db $spec.table)
     if ($columns | is-not-empty) {
       let condition = $"($spec.thread_column) IN \(($ids)\)"
-      $tables = ($tables | append {
-        db: "state"
-        table: $spec.table
-        columns: $columns
-        rows: (sqlite-literal-rows $db $spec.table $columns $condition)
-        key: [$spec.key]
-        encoding: "sql-literals"
-      })
+      $tables ++= [
+        {
+          db: "state"
+          table: $spec.table
+          columns: $columns
+          rows: (sqlite-literal-rows $db $spec.table $columns $condition)
+          key: [$spec.key]
+          encoding: "sql-literals"
+        }
+      ]
     }
   }
 
@@ -580,7 +586,7 @@ export def plan-import [bundle: record, --target: string]: nothing -> list<recor
     let write = (
       copy-action "codex" "rollouts" $source $to $label --transform $rewrite --compressed=$compress
     )
-    $actions = ($actions | append $write)
+    $actions ++= [$write]
   }
 
   let local_ids = if $state_db == null or ($projects.rows | is-empty) {
@@ -647,7 +653,7 @@ export def plan-import [bundle: record, --target: string]: nothing -> list<recor
         $row
       } else {
         let mapped = ($row | upsert cwd (path-map $bundle.old $target $row.cwd))
-        if ("sandbox_policy" in ($row | columns)) and $row.sandbox_policy != null {
+        if ($row has "sandbox_policy") and $row.sandbox_policy != null {
           $mapped | upsert sandbox_policy (rewrite-text $row.sandbox_policy $bundle.old $target)
         } else {
           $mapped
@@ -684,7 +690,7 @@ export def plan-import [bundle: record, --target: string]: nothing -> list<recor
   )
   if ($statements | is-not-empty) {
     let load = (sql-action "codex" "state" $state_db $statements "import state")
-    $actions = ($actions | append $load)
+    $actions ++= [$load]
   }
 
   $actions

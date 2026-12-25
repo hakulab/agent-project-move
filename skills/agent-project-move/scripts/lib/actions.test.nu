@@ -23,13 +23,12 @@ def "test column rewrites preserve root suffixes" [] {
     | each {|statement| $statement + ";" }
     | str join " "
   )
-  let remaining = (
+  let run = (
     ^sqlite3 -json ":memory:" $"($setup) ($sql) SELECT c FROM t ORDER BY id;"
     | complete
-    | get stdout
-    | from json
-    | get c
   )
+  assert equal $run.exit_code 0 $run.stderr
+  let remaining = ($run.stdout | from json | get c)
 
   assert equal $remaining ["/" "/sub" "/work/app-peer" "//sub"]
 }

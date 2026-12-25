@@ -101,7 +101,7 @@ def "test legacy bundle file origins cannot direct imports" [] {
   let entries = (open $manifest)
 
   assert equal ($entries.files | get name | sort) ["recording.jsonl" "recording/notes.md"]
-  assert ($entries.files | all {|file| "origin_path" not-in ($file | columns) })
+  assert ($entries.files | all {|file| $file not-has "origin_path" })
 
   for mode in ["normal" "hostile" "legacy"] {
     let target = ($root | path join $mode)

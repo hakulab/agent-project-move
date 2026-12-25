@@ -5,15 +5,13 @@
 use ./paths.nu [max-mtime path-match valid-path]
 
 export def scan-sessions [assistant: string]: list<record> -> list<record> {
-  $in
-  | where {|row| valid-path $row.cwd }
+  where {|row| valid-path $row.cwd }
   | group-by cwd
-  | transpose cwd items
-  | each {|group|
-    let files = ($group.items | get file | uniq)
+  | items {|cwd, rows|
+    let files = ($rows | get file | uniq)
     {
       assistant: $assistant
-      path: $group.cwd
+      path: $cwd
       sessions: ($files | length)
       last_used: (max-mtime $files)
     }
