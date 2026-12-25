@@ -241,7 +241,7 @@ export def plan-move [
     | get id
   )
 
-  mut actions = (
+  let actions = (
     column-actions "codex" [
       {
         db: $state
@@ -259,11 +259,12 @@ export def plan-move [
     ] $old $new
   )
 
-  for file in $rollouts {
-    $actions ++= [(edit-action "codex" "rollouts" $file $rewrite "rewrite cwd")]
-  }
+  let rollout_actions = (
+    $rollouts
+    | each {|file| edit-action "codex" "rollouts" $file $rewrite "rewrite cwd" }
+  )
 
-  $actions ++ (projection-actions (history-db) $edited_ids)
+  $actions ++ $rollout_actions ++ (projection-actions (history-db) $edited_ids)
 }
 
 # --------------------------------------------------------------------------------------------------
@@ -356,11 +357,11 @@ export def export-bundle [
   let inventory = (sqlite-rows $db "SELECT * FROM threads")
   let threads = (selected-threads $db $inventory $old --exact=$exact --session-ids $session_ids)
 
-  mut files = []
-  for row in $threads {
-    let resolved = (required-rollout $row)
-    let name = ($resolved.file | path relative-to (root))
-    $files ++= [
+  let files = (
+    $threads
+    | each {|row|
+      let resolved = (required-rollout $row)
+      let name = ($resolved.file | path relative-to (root))
       {
         kind: "rollouts"
         project: $row.cwd
@@ -369,8 +370,8 @@ export def export-bundle [
         thread: $row.id
         compress: $resolved.compressed
       }
-    ]
-  }
+    }
+  )
 
   let project_ids = (
     $threads

@@ -278,23 +278,17 @@ def session-actions [
     ] {
       let source = ($spec.root | path join (session-encode-here $spec.from))
       let target = ($spec.root | path join (session-encode-here $spec.to))
-      $merges = (
-        $merges
-        ++ (merge-actions "omp" $spec.kind $source $target $"merge ($spec.kind) directory")
-      )
+      $merges ++= (merge-actions "omp" $spec.kind $source $target $"merge ($spec.kind) directory")
       if $source == $target { continue }
-      $targets = (
-        $targets
-        ++ (
-          $records
-          | where {|row| path-match $source $row.file }
-          | each {|row|
-            {
-              source_path: $row.file
-              target: (path-map $source $target $row.file)
-            }
+      $targets ++= (
+        $records
+        | where {|row| path-match $source $row.file }
+        | each {|row|
+          {
+            source_path: $row.file
+            target: (path-map $source $target $row.file)
           }
-        )
+        }
       )
     }
   }

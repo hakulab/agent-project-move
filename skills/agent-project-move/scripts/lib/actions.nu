@@ -252,10 +252,7 @@ export def merge-actions [
   for entry in $entries {
     let from = ($source | path join $entry)
     let to = ($target | path join $entry)
-    $actions = (
-      $actions
-      ++ (merge-actions $assistant $store $from $to $description)
-    )
+    $actions ++= (merge-actions $assistant $store $from $to $description)
   }
 
   $actions | append (action $assistant $store "rmdir" $source "remove emptied source directory")
