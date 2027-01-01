@@ -19,7 +19,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     devkit = {
-      url = "github:hakulab/devkit/v12";
+      url = "github:hakulab/devkit/v13";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
