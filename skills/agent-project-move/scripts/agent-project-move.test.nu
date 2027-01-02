@@ -56,7 +56,7 @@ def "test exports require a new or empty bundle directory" [] {
           open --raw ($directory | path join $case.entry)
         ) "existing bundle bytes" $case.state
         assert equal (
-          ls --all $directory | get name | path basename
+          ls -a $directory | get name | path basename
         ) [($case.entry | path split | first)] $case.state
       }
     }
@@ -120,7 +120,7 @@ def "test legacy bundle file origins cannot direct imports" [] {
     $entries
     | upsert files $files
     | to json
-    | save --force $manifest
+    | save -f $manifest
 
     with-env (fixture-env $target) {
       let import = (run-cli import $directory --assistant "omp" --apply)

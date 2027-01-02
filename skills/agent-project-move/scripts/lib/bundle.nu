@@ -17,7 +17,7 @@ export def bundle-table [bundle: record, table: string]: nothing -> record {
 }
 
 export def require-empty-directory [directory: string]: nothing -> nothing {
-  if ($directory | path exists) and (ls --all $directory | is-not-empty) {
+  if ($directory | path exists) and (ls -a $directory | is-not-empty) {
     error make --unspanned {
       msg: $"Export directory is not empty: ($directory)"
       help: "Choose a new or empty directory for the bundle."
@@ -53,7 +53,7 @@ export def write-bundle [directory: string, bundle: record]: nothing -> nothing 
   $bundle
   | upsert files $files
   | to json
-  | save --force ($base | path join "entries.json")
+  | save -f ($base | path join "entries.json")
   ^chmod 600 ($base | path join "entries.json")
 }
 

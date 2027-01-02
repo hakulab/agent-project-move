@@ -203,7 +203,7 @@ def clear-codex-sessions [fixture: record] {
     "
     | str dedent
   ) | ^sqlite3 $fixture.db
-  rm --recursive $sessions
+  rm -r $sessions
 }
 
 def bundle-thread-ids [directory: string]: nothing -> list {
@@ -612,7 +612,7 @@ def "test selecting a Codex child preserves its parent and sibling sessions" [] 
     }
   }
   | to json
-  | save --force $manifest
+  | save -f $manifest
 
   with-env (fixture-env $target) {
     let import = (run-cli import $directory --assistant "codex" --apply)
@@ -932,7 +932,7 @@ def "test targeted Codex imports map incoming paths and preserve local state" []
   let retained = ($sessions | path join "retained.jsonl")
   {cwd: $project}
   | to json
-  | save --force $retained
+  | save -f $retained
 
   let desktop = ($local | path join "codex/.codex-global-state.json")
   {saved: [$project]}
@@ -1292,7 +1292,7 @@ def "test Codex rejects incompatible feedback schemas and malformed rows before 
           }
         }
         | to json
-        | save --force $path
+        | save -f $path
       }
 
       let before = (open --raw $db | hash sha256)
@@ -1345,7 +1345,7 @@ def "test Codex literal transfers require matching SQLite text encodings" [] {
     clear-codex-sessions $destination
     create-feedback-table $destination.db
     let before = (open --raw $destination.db | hash sha256)
-    $case.manifest | to json | save --force $entries
+    $case.manifest | to json | save -f $entries
 
     with-env (fixture-env $target) {
       let rejected = (run-cli import $bundle --assistant "codex" --apply)
@@ -1357,7 +1357,7 @@ def "test Codex literal transfers require matching SQLite text encodings" [] {
   }
 
   let target = ($root | path join "missing")
-  $manifest | to json | save --force $entries
+  $manifest | to json | save -f $entries
   with-env (fixture-env $target) {
     let imported = (run-cli import $bundle --assistant "codex" --apply)
     assert equal $imported.exit_code 0 $imported.stderr

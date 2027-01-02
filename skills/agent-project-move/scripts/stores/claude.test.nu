@@ -218,7 +218,7 @@ def "test selected Claude moves preserve peers and shared project state" [] {
     $child
     | upsert cwd $"($project)/worker"
     | to json --raw
-    | save --force $fixture.child
+    | save -f $fixture.child
     let child_artifact = ($fixture.dir | path join "parent/subagents/agent-child/notes.md")
     mkdir ($child_artifact | path dirname)
     $project | save $child_artifact
@@ -539,7 +539,7 @@ def "test identical Claude sessions still import and validate their file history
   with-env (fixture-env $root) {
     let export = (run-cli export $project $directory --assistant "claude" --session-ids "parent")
     assert equal $export.exit_code 0 $export.stderr
-    rm --recursive ($fixture.config | path join "file-history")
+    rm -r ($fixture.config | path join "file-history")
 
     let import = (run-cli import $directory --assistant "claude" --apply)
     assert equal $import.exit_code 0 $import.stderr
@@ -551,7 +551,7 @@ def "test identical Claude sessions still import and validate their file history
       open --raw ($fixture.config | path join "file-history/child/child@v1")
     ) "child artifact"
 
-    "different artifact" | save --force ($fixture.config | path join "file-history/child/child@v1")
+    "different artifact" | save -f ($fixture.config | path join "file-history/child/child@v1")
 
     let conflict = (run-cli import $directory --assistant "claude" --apply)
 
@@ -560,7 +560,7 @@ def "test identical Claude sessions still import and validate their file history
       open --raw ($fixture.config | path join "file-history/child/child@v1")
     ) "different artifact"
 
-    "child artifact" | save --force ($fixture.config | path join "file-history/child/child@v1")
+    "child artifact" | save -f ($fixture.config | path join "file-history/child/child@v1")
     let session = ($fixture.dir | path join "parent.jsonl")
     "changed transcript" | save --append $session
     let changed = (open --raw $session)
@@ -658,7 +658,7 @@ def "test targeted Claude imports preserve local sessions and opaque file histor
   | to json
   | save ($config | path join ".claude.json")
   let history = ($fixture.config | path join "file-history/parent/file@v1")
-  $project | save --force $history
+  $project | save -f $history
   let bytes = (open --raw $retained)
 
   with-env (fixture-env $source) {
@@ -680,7 +680,7 @@ def "test targeted Claude imports preserve local sessions and opaque file histor
     }
   }
   | to json
-  | save --force $entries
+  | save -f $entries
 
   with-env (fixture-env $local) {
     let preview = (run-cli import $directory --assistant "claude" --target $target --no-backup)
@@ -793,7 +793,7 @@ def "test Claude carries subagent meta sidecars and resolves parentAgentId hiera
   $child_transcript
   | upsert cwd $"($project)/worker"
   | to json --raw
-  | save --force $fixture.child
+  | save -f $fixture.child
 
   let bundle = ($root | path join "bundle")
   with-env (fixture-env $root) {

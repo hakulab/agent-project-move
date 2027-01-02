@@ -246,14 +246,14 @@ def "test OMP import maps native blob paths and preserves collision and repeat b
       }
     }
   }
-  | save --force $manifest
+  | save -f $manifest
 
   let legacy = (run-omp $target ["import" $bundle "--assistant" "omp" "--apply"])
   assert equal $legacy.exit_code 0 $legacy.stderr
   assert str contains $legacy.stdout "No changes."
 
   let changed = ($expected | str replace "Prior image" "Local note")
-  $changed | save --force $parent
+  $changed | save -f $parent
   let conflict = (run-omp $target ["import" $bundle "--assistant" "omp" "--apply"])
   assert not equal $conflict.exit_code 0
   assert equal (open --raw $parent | into string) $changed
@@ -331,7 +331,7 @@ def "test OMP transfer rejects missing or corrupt blob bytes before writing" [] 
       } else if $case.fault == "missing-pool" {
         rm $file ($file + $fixture.blobs.0.suffix)
       } else {
-        0x[ff fe fd fc] | save --force $file
+        0x[ff fe fd fc] | save -f $file
       }
     }
 
@@ -352,7 +352,7 @@ def "test OMP transfer rejects missing or corrupt blob bytes before writing" [] 
     if $case.fault == "missing" {
       rm $incoming
     } else if $case.fault == "corrupt" {
-      0x[ff fe fd fc] | save --force $incoming
+      0x[ff fe fd fc] | save -f $incoming
     } else {
       let root = match $case.fault {
         "relative-root" => "relative"
@@ -360,7 +360,7 @@ def "test OMP transfer rejects missing or corrupt blob bytes before writing" [] 
       }
       $entries
       | update blob_root $root
-      | save --force $manifest
+      | save -f $manifest
     }
     let imported = (run-omp $target ["import" $bundle "--assistant" "omp" "--apply"])
     assert not equal $imported.exit_code 0 $label
