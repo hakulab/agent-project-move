@@ -388,14 +388,14 @@ def write-file [path: string, content: any, --compress, --reference: string]: no
     if $compress {
       compress-file $content $temporary
     } else {
-      $content | save --force $temporary
+      $content | save -f $temporary
     }
 
     ^chmod $mode $temporary
     ^touch -r $reference $temporary
-    mv --force $temporary $path
+    mv -f $temporary $path
   } catch {|error|
-    rm --force $temporary
+    rm -f $temporary
     error make $error
   }
 }
@@ -430,7 +430,7 @@ def execute-action [action: record]: nothing -> nothing {
       edit-file $action.path $action.transform
     }
     "delete" => {
-      rm --recursive --force $action.path
+      rm -rf $action.path
     }
     "rmdir" => {
       ^rmdir $action.path
@@ -450,7 +450,7 @@ def backup-path [root: string, path: string]: nothing -> nothing {
   mkdir ($destination | path dirname)
   (
     ^cp $path $destination
-      --recursive
+      -r
       --preserve=mode,timestamps
   )
 }
@@ -506,7 +506,7 @@ def backup-all [actions: list<record>]: nothing -> string {
   $actions
   | each {|action| manifest-view $action }
   | to json
-  | save --force ($backup_dir | path join "manifest.json")
+  | save -f ($backup_dir | path join "manifest.json")
 
   let paths = (
     $actions

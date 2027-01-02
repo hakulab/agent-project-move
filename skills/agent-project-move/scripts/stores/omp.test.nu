@@ -280,7 +280,7 @@ def "test selected OMP moves map nested and flat descendants while preserving pe
   $child_rows
   | each {|row| $row | to json --raw }
   | str join "\n"
-  | save --force $child
+  | save -f $child
   let parent_bytes = (open --raw $fixture.parent | into binary)
   let destination = ($project | path join "omp/sessions" (session-encode-here $target))
   let moved_child = ($destination | path join ($child | path relative-to $fixture.dir))
@@ -430,7 +430,7 @@ def "test OMP scans and transfers session files without touching auxiliary state
   )
   let child = ($fixture.children | path join "implementer/worker.jsonl")
   let artifact = ($fixture.children | path join "notes.md")
-  $fixture.parent | save --force $artifact
+  $fixture.parent | save -f $artifact
   let move_checks = (
     (glob ($fixture.dir | path join "**/*.jsonl"))
     | append [$archive $artifact]
@@ -512,7 +512,7 @@ def "test OMP scans and transfers session files without touching auxiliary state
   $bundle
   | upsert tables [{table: "kept", columns: ["cwd"], rows: [{cwd: $project}]}]
   | to json
-  | save --force $entries
+  | save -f $entries
 
   with-env (fixture-env $target) {
     let import = (run-cli import $directory --assistant "omp" --apply --no-backup)
@@ -556,7 +556,7 @@ def "test OMP imports compare session header ids when filenames change" [] {
   let directory = ($root | path join "bundle")
   let renamed = ($fixture.dir | path join "renamed.jsonl")
   let renamed_artifacts = ($fixture.dir | path join "renamed")
-  rm --recursive $fixture.children
+  rm -r $fixture.children
   mkdir $fixture.children
   "owned notes" | save ($fixture.children | path join "notes.md")
 
@@ -650,7 +650,7 @@ def "test flat OMP forks keep parent links after importing to a different state 
       $original
     }
 
-    "  " + $content + "\n\n" | save --force $file
+    "  " + $content + "\n\n" | save -f $file
   }
 
   let directory = ($root | path join "bundle")
@@ -769,7 +769,7 @@ def "test targeted OMP imports restore native parent links after path rewrites" 
     let escaped = ($value | str replace --all "/" '\/')
     open --raw $fork
     | str replace ('"parentSession":' + $value) ('"parentSession":' + $escaped)
-    | save --force $fork
+    | save -f $fork
     mkdir ($source_dir | path join "000-parent")
     let artifact = ($source_dir | path join "000-parent/output.bin")
     0x[00 ff 80 0a] | save $artifact
@@ -792,7 +792,7 @@ def "test targeted OMP imports restore native parent links after path rewrites" 
     if $same_store {
       rm $fork
       rm $external
-      rm --recursive ($source_dir | path join "000-parent")
+      rm -r ($source_dir | path join "000-parent")
 
       write-jsonl ($source_dir | path join "mapped-parent.jsonl") [
         {
@@ -802,7 +802,7 @@ def "test targeted OMP imports restore native parent links after path rewrites" 
           timestamp: "2026-01-01T00:00:00Z"
         }
       ]
-      mv --force ($source_dir | path join "mapped-parent.jsonl") $parent
+      mv -f ($source_dir | path join "mapped-parent.jsonl") $parent
     }
     let retained = (
       $local | path join "omp/sessions" (session-encode-here "/other/live") "retained.jsonl"
